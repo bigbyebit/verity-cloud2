@@ -23,16 +23,18 @@ client.on('messageCreate', async (message) => {
   const nombre = message.member?.nick || message.author.username;
   const canal = message.channel.name;
   
-  // Guarda el mensaje indicando en qué canal se dijo
+  // Guarda el mensaje en la memoria global
   memoriaGlobal.push(`[#${canal}] ${nombre}: ${message.content}`);
-  
-  // Mantiene solo los últimos 100 mensajes en la memoria para no saturar a la IA
   if (memoriaGlobal.length > 100) memoriaGlobal.shift();
 
-  // Si lo mencionan, responde siempre. Si no, 20% de probabilidad (bajé el % para que no spamee tanto)
+  // LÓGICA DE RESPUESTA OBLIGATORIA:
   const fueMencionado = message.mentions.has(client.user);
-  if (!fueMencionado && Math.random() > 0.2) return;
+  const leRespondieron = message.reference && message.mentions.repliedUser?.id === client.user.id;
 
+  // Si NO lo mencionaron NI le respondieron, tiene un 20% de probabilidad de hablar por su cuenta
+  if (!fueMencionado && !leRespondieron && Math.random() > 0.2) return;
+
+  // Si llega aquí, significa que lo etiquetaste o le respondiste. ¡Contestará sí o sí!
   const esFalsity = Math.random() > 0.5;
   const variante = esFalsity ? 'Falsity' : 'Verity';
   const apiKey = process.env.GEMINI_API_KEY;
